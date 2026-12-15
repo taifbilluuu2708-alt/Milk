@@ -1,0 +1,580 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eaf5f8">
+<title>Milk Diary</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#e9f2f4;
+ font-family:Arial,sans-serif;
+ color:#263d4b;
+ min-height:100vh;
+ padding:12px;
+}
+
+.app{
+ width:100%;
+ max-width:430px;
+ min-height:95vh;
+ margin:auto;
+ background:#fbfdfc;
+ border-radius:25px;
+ padding:22px 17px;
+ box-shadow:0 8px 30px #7896a522;
+ overflow:hidden;
+}
+
+.header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:22px;
+}
+
+.logo{display:flex;align-items:center;gap:10px}
+
+.logo-icon{
+ background:#d9eff5;
+ width:47px;height:47px;
+ border-radius:15px;
+ display:grid;place-items:center;
+ font-size:27px;
+}
+
+h1{font-size:22px;color:#244b60}
+.subtitle{font-size:11px;color:#8b9ca5;margin-top:4px}
+
+.tag{
+ background:#e7f4ee;color:#4b9271;
+ padding:7px 10px;border-radius:20px;
+ font-size:10px;font-weight:bold;
+}
+
+.welcome{
+ background:linear-gradient(120deg,#dff1f5,#eff8f5);
+ padding:19px;border-radius:20px;
+ margin-bottom:20px;position:relative;
+}
+
+.welcome h2{font-size:18px;color:#31596d;margin-bottom:7px}
+.welcome p{font-size:12px;color:#718b96}
+.milk-art{position:absolute;right:17px;top:13px;font-size:47px}
+
+.selectors{display:flex;gap:10px;margin-bottom:13px}
+
+select{
+ flex:1;border:1px solid #dce9ed;
+ background:#f3f9fa;color:#31566a;
+ padding:12px;border-radius:12px;
+ font-size:14px;outline:none;font-weight:bold;
+}
+
+.reset{
+ width:100%;padding:12px;
+ border:1px solid #f0d4d0;
+ background:#fff3f1;color:#bf665c;
+ border-radius:12px;font-weight:bold;
+ font-size:12px;cursor:pointer;
+ margin-bottom:14px;
+}
+
+.calendar{
+ background:white;border:1px solid #e8eff1;
+ border-radius:18px;padding:12px 8px;
+}
+
+.weekdays,.days{
+ display:grid;
+ grid-template-columns:repeat(7,1fr);
+ gap:4px;
+}
+
+.weekdays div{
+ text-align:center;color:#92a4ad;
+ font-size:10px;font-weight:bold;padding:9px 0;
+}
+
+.day{
+ min-width:0;height:62px;
+ border-radius:11px;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ gap:4px;cursor:pointer;font-size:13px;
+ border:1px solid transparent;
+}
+
+.day:active{transform:scale(.94)}
+.day.empty{background:transparent;cursor:default}
+
+.day .qty{font-size:9px;font-weight:bold}
+
+.day.one{background:#e2f2e8;color:#367b54;border-color:#cce9d6}
+.day.onehalf{background:#e1effb;color:#3776ad;border-color:#cbdff3}
+.day.none{background:#fce9e7;color:#c06c64;border-color:#f4d2ce}
+
+.day.future{
+ background:#f5f7f8;
+ color:#bdc9ce;
+ border:1px dashed #dce4e7;
+ cursor:default;
+}
+
+.day.today{outline:2px solid #4c93a7;outline-offset:-2px}
+
+.legend{
+ display:flex;flex-wrap:wrap;gap:12px;
+ margin:14px 2px 19px;font-size:10px;color:#71838c;
+}
+
+.dot{
+ display:inline-block;width:8px;height:8px;
+ border-radius:50%;margin-right:4px;
+}
+
+.stats-title{font-size:15px;color:#34576b;margin-bottom:12px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.stat{background:#f1f7f8;padding:15px;border-radius:15px}
+.stat small{font-size:10px;color:#82949c}
+.stat h2{font-size:22px;margin-top:8px;color:#315d72}
+
+.bill{
+ margin-top:12px;padding:19px;
+ background:linear-gradient(120deg,#285b71,#397d91);
+ color:white;border-radius:18px;
+}
+
+.bill small{opacity:.8;font-size:11px}
+.bill h1{color:white;font-size:30px;margin:8px 0}
+.bill p{font-size:11px;opacity:.85}
+
+.footer{text-align:center;color:#a0afb4;font-size:10px;margin-top:20px}
+
+.overlay{
+ display:none;position:fixed;inset:0;
+ background:#172f3b77;z-index:10;
+ justify-content:center;align-items:flex-end;padding:12px;
+}
+
+.modal{
+ background:white;border-radius:23px;padding:23px;
+ width:100%;max-width:430px;
+ animation:slide .2s ease;
+}
+
+@keyframes slide{
+ from{transform:translateY(30px);opacity:0}
+ to{transform:translateY(0);opacity:1}
+}
+
+.modal h2{font-size:20px;color:#31566a}
+.modal p{color:#91a1a8;font-size:12px;margin:8px 0 18px}
+
+.option{
+ width:100%;border:none;padding:16px;
+ border-radius:13px;margin-bottom:10px;
+ text-align:left;font-size:14px;
+ font-weight:bold;cursor:pointer;
+}
+
+.option span{float:right}
+
+.o1{background:#e2f2e8;color:#367b54}
+.o2{background:#e1effb;color:#3776ad}
+.o3{background:#fce9e7;color:#c06c64}
+
+.cancel{
+ width:100%;padding:13px;border:none;
+ background:#f1f4f5;border-radius:12px;
+ color:#647780;font-size:13px;
+}
+
+.confirm{
+ background:#fff3f1;color:#bf665c;
+ width:100%;padding:14px;border:0;
+ border-radius:12px;font-weight:bold;margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+ <div class="header">
+  <div class="logo">
+   <div class="logo-icon">🥛</div>
+   <div>
+    <h1>Milk Diary</h1>
+    <div class="subtitle">Your daily milk record</div>
+   </div>
+  </div>
+  <div class="tag">● ACTIVE</div>
+ </div>
+
+ <div class="welcome">
+  <h2>Good day! 🥛</h2>
+  <p>Your family's daily milk record.</p>
+  <div class="milk-art">🥛</div>
+ </div>
+
+ <div class="selectors">
+  <select id="month"></select>
+  <select id="year"></select>
+ </div>
+
+ <button class="reset" onclick="confirmReset()">
+  ↻ RESET THIS MONTH TO 1 KG
+ </button>
+
+ <div class="calendar">
+  <div class="weekdays">
+   <div>MON</div><div>TUE</div><div>WED</div>
+   <div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div>
+  </div>
+  <div class="days" id="days"></div>
+ </div>
+
+ <div class="legend">
+  <span><i class="dot" style="background:#76bd91"></i>1 KG</span>
+  <span><i class="dot" style="background:#73a8dc"></i>1.5 KG</span>
+  <span><i class="dot" style="background:#e59b91"></i>No Milk</span>
+  <span><i class="dot" style="background:#dce4e7"></i>Future</span>
+ </div>
+
+ <h3 class="stats-title">Monthly Overview 📊</h3>
+
+ <div class="stats">
+  <div class="stat"><small>Total Milk</small><h2 id="totalKg">0 KG</h2></div>
+  <div class="stat"><small>Milk Days</small><h2 id="milkDays">0</h2></div>
+  <div class="stat"><small>1 KG Days</small><h2 id="oneDays">0</h2></div>
+  <div class="stat"><small>1.5 KG Days</small><h2 id="halfDays">0</h2></div>
+ </div>
+
+ <div class="bill">
+  <small>YOUR MONTHLY MILK BILL</small>
+  <h1 id="totalBill">₹0</h1>
+  <p>Calculated automatically at ₹60 per KG.</p>
+ </div>
+
+ <div class="footer">Made with 🩵 for your home · Milk Diary</div>
+</div>
+
+<!-- DAILY ENTRY -->
+
+<div class="overlay" id="overlay">
+ <div class="modal">
+  <h2 id="selectedDate">Select Milk</h2>
+  <p>What quantity of milk was delivered?</p>
+
+  <button class="option o1" onclick="saveEntry('1')">
+   🥛 1 KG Milk <span>₹60</span>
+  </button>
+
+  <button class="option o2" onclick="saveEntry('1.5')">
+   🥛 1.5 KG Milk <span>₹90</span>
+  </button>
+
+  <button class="option o3" onclick="saveEntry('0')">
+   ✕ No Milk Taken <span>₹0</span>
+  </button>
+
+  <button class="cancel" onclick="closePopup()">Cancel</button>
+ </div>
+</div>
+
+<!-- RESET CONFIRMATION -->
+
+<div class="overlay" id="resetOverlay">
+ <div class="modal">
+  <h2>Reset this month? 🔄</h2>
+  <p>All past and current dates in this month will be changed to 1 KG. Future dates will remain unmarked.</p>
+  <button class="confirm" onclick="resetMonth()">YES, RESET TO 1 KG</button>
+  <button class="cancel" onclick="closeReset()">Cancel</button>
+ </div>
+</div>
+
+<script>
+
+const monthSelect=document.getElementById("month");
+const yearSelect=document.getElementById("year");
+const daysBox=document.getElementById("days");
+
+const months=[
+ "January","February","March","April",
+ "May","June","July","August",
+ "September","October","November","December"
+];
+
+let selectedDate="";
+let records={};
+
+try{
+ records=JSON.parse(localStorage.getItem("milkDiaryRecords")||"{}");
+}catch(e){
+ records={};
+}
+
+// LOCAL DATE (avoids UTC date errors)
+
+function localDateString(date=new Date()){
+ const y=date.getFullYear();
+ const m=String(date.getMonth()+1).padStart(2,"0");
+ const d=String(date.getDate()).padStart(2,"0");
+ return `${y}-${m}-${d}`;
+}
+
+function makeKey(year,month,day){
+ return `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+}
+
+function saveRecords(){
+ localStorage.setItem("milkDiaryRecords",JSON.stringify(records));
+}
+
+// DROPDOWNS
+
+months.forEach((month,index)=>{
+ let option=document.createElement("option");
+ option.value=index;
+ option.textContent=month;
+ monthSelect.appendChild(option);
+});
+
+for(let y=2020;y<=2040;y++){
+ let option=document.createElement("option");
+ option.value=y;
+ option.textContent=y;
+ yearSelect.appendChild(option);
+}
+
+const now=new Date();
+monthSelect.value=now.getMonth();
+yearSelect.value=now.getFullYear();
+
+monthSelect.addEventListener("change",renderCalendar);
+yearSelect.addEventListener("change",renderCalendar);
+
+// AUTOMATIC DAILY DEFAULT
+
+function applyDailyDefault(){
+
+ const today=localDateString();
+
+ // Only add 1 KG to today's date if it has no saved entry.
+ if(records[today]===undefined){
+  records[today]="1";
+  saveRecords();
+ }
+}
+
+// CALENDAR
+
+function renderCalendar(){
+
+ applyDailyDefault();
+
+ const today=localDateString();
+ const month=Number(monthSelect.value);
+ const year=Number(yearSelect.value);
+
+ daysBox.innerHTML="";
+
+ const firstDay=new Date(year,month,1).getDay();
+ const startingDay=(firstDay+6)%7;
+ const totalDays=new Date(year,month+1,0).getDate();
+
+ for(let i=0;i<startingDay;i++){
+  const empty=document.createElement("div");
+  empty.className="day empty";
+  daysBox.appendChild(empty);
+ }
+
+ for(let d=1;d<=totalDays;d++){
+
+  const key=makeKey(year,month,d);
+  const day=document.createElement("div");
+  day.className="day";
+
+  // Future dates are not automatically marked.
+  if(key>today){
+   day.classList.add("future");
+   day.innerHTML=`<strong>${d}</strong><span class="qty">UPCOMING</span>`;
+   daysBox.appendChild(day);
+   continue;
+  }
+
+  // Past dates without a previous record default to 1 KG.
+  if(records[key]===undefined){
+   records[key]="1";
+  }
+
+  const value=records[key];
+
+  if(value==="1")day.classList.add("one");
+  if(value==="1.5")day.classList.add("onehalf");
+  if(value==="0")day.classList.add("none");
+
+  if(key===today)day.classList.add("today");
+
+  const quantity=value==="0"?"NO MILK":value+" KG";
+
+  day.innerHTML=`
+   <strong>${d}</strong>
+   <span class="qty">${quantity}</span>
+  `;
+
+  day.onclick=()=>openPopup(key,d,month,year);
+
+  daysBox.appendChild(day);
+ }
+
+ saveRecords();
+ updateStats();
+}
+
+// DAILY POPUP
+
+function openPopup(key,day,month,year){
+
+ selectedDate=key;
+
+ document.getElementById("selectedDate").textContent=
+ `${day} ${months[month]} ${year}`;
+
+ document.getElementById("overlay").style.display="flex";
+}
+
+function closePopup(){
+ document.getElementById("overlay").style.display="none";
+}
+
+function saveEntry(quantity){
+
+ records[selectedDate]=quantity;
+
+ saveRecords();
+ closePopup();
+ renderCalendar();
+}
+
+// RESET
+
+function confirmReset(){
+ document.getElementById("resetOverlay").style.display="flex";
+}
+
+function closeReset(){
+ document.getElementById("resetOverlay").style.display="none";
+}
+
+function resetMonth(){
+
+ const month=Number(monthSelect.value);
+ const year=Number(yearSelect.value);
+ const today=localDateString();
+
+ const totalDays=new Date(year,month+1,0).getDate();
+
+ for(let d=1;d<=totalDays;d++){
+
+  const key=makeKey(year,month,d);
+
+  if(key<=today){
+   records[key]="1";
+  }else{
+   delete records[key];
+  }
+ }
+
+ saveRecords();
+ closeReset();
+ renderCalendar();
+}
+
+// MONTHLY BILL
+
+function updateStats(){
+
+ const month=Number(monthSelect.value);
+ const year=Number(yearSelect.value);
+ const today=localDateString();
+
+ let kg=0;
+ let bill=0;
+ let milkDays=0;
+ let oneDays=0;
+ let halfDays=0;
+
+ Object.keys(records).forEach(key=>{
+
+  const parts=key.split("-");
+  const recordYear=Number(parts[0]);
+  const recordMonth=Number(parts[1])-1;
+
+  // Count only the selected month and dates up to today.
+  if(recordYear===year&&recordMonth===month&&key<=today){
+
+   const value=records[key];
+
+   if(value==="1"){
+    kg+=1;
+    bill+=60;
+    milkDays++;
+    oneDays++;
+   }
+
+   if(value==="1.5"){
+    kg+=1.5;
+    bill+=90;
+    milkDays++;
+    halfDays++;
+   }
+  }
+ });
+
+ document.getElementById("totalKg").textContent=
+ kg.toFixed(kg%1?1:0)+" KG";
+
+ document.getElementById("milkDays").textContent=milkDays;
+ document.getElementById("oneDays").textContent=oneDays;
+ document.getElementById("halfDays").textContent=halfDays;
+
+ document.getElementById("totalBill").textContent=
+ "₹"+bill.toLocaleString("en-IN");
+}
+
+// INITIAL LOAD
+
+renderCalendar();
+
+// Refresh when the phone returns to this page.
+// Also check for date changes while the page is open.
+
+let lastCheckedDate=localDateString();
+
+setInterval(()=>{
+ const currentDate=localDateString();
+
+ if(currentDate!==lastCheckedDate){
+  lastCheckedDate=currentDate;
+  renderCalendar();
+ }
+},30000);
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden){
+  lastCheckedDate=localDateString();
+  renderCalendar();
+ }
+});
+
+</script>
+</body>
+</html>
